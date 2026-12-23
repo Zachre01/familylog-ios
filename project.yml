@@ -1,0 +1,16 @@
+name: FamilyLog
+options:
+  bundleIdPrefix: com.familylog
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  FamilyLogApp:
+    type: application
+    platform: iOS
+    sources: [FamilyLogApp]
+    dependencies:
+      - framework: NetworkExtension.framework
+  FamilyLogKeyboard:
+    type: app-extension
+    platform: iOS
+    sources: [FamilyLogKeyboard]
