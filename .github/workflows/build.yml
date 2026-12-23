@@ -1,0 +1,54 @@
+name: Build FamilyLog iOS App
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Install Xcodegen
+        run: brew install xcodegen
+        
+      - name: Generate Xcode Project
+        run: xcodegen generate
+        
+      - name: Build App
+        run: |
+          xcodebuild \
+            -scheme FamilyLogApp \
+            -destination "generic/platform=iOS" \
+            -configuration Release \
+            archive \
+            -archivePath build/FamilyLog.xcarchive \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO
+            
+      - name: Export IPA
+        run: |
+          cat > export-options.plist << EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>method</key>
+              <string>ad-hoc</string>
+          </dict>
+          </plist>
+          EOF
+          
+          xcodebuild -exportArchive \
+            -archivePath build/FamilyLog.xcarchive \
+            -exportPath build/export \
+            -exportOptionsPlist export-options.plist
+            
+      - name: Upload IPA
+        uses: actions/upload-artifact@v3
+        with:
+          name: familylog.ipa
+          path: build/export/
