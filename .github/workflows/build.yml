@@ -52,4 +52,3 @@ jobs:
         with:
           name: familylog.ipa
           path: build/export/
-```
